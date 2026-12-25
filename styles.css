@@ -1866,7 +1866,28 @@ body,#app{background:#EEF3F9;color:#0F3557}
 .inl{margin:4px 0 14px;scroll-margin-top:86px}
 .inl-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:9px 12px;background:#fff;border-radius:16px;border:1px solid #E3EBF3;box-shadow:0 2px 12px rgba(16,40,64,.045)}
 .inl-h b{font-size:16px;font-weight:800;color:var(--ink,#0F3557);letter-spacing:-.2px}
-.inl-x{width:34px;height:34px;flex:0 0 auto;border:0;border-radius:12px;background:#E9F0F7;color:#7C8FA5;font-size:20px;line-height:1;font-family:inherit;padding:0 0 3px;cursor:pointer}
+.inl-x{flex:0 0 auto;border:0;border-radius:12px;background:#E9F0F7;color:#5B7893;font-size:13.5px;font-weight:700;font-family:inherit;padding:7px 12px;cursor:pointer}
 .inl-x:active{background:#DCE7F2}
 .inl-b{display:block}
 .inv-inline{display:block}
+
+/* ===== مفيش منبثق: كل الاختيارات بتطلع جوه الصفحة ===== */
+#sheetWrap.inline,#popWrap.inline{position:static;inset:auto;z-index:auto;display:block;margin:6px 0 16px;scroll-margin-top:86px}
+#sheetWrap.inline .sheet-bg,#popWrap.inline .pop-bg{display:none}
+#sheetWrap.inline .sheet,#popWrap.inline .pop-sheet{position:static;inset:auto;transform:none;max-width:none;width:auto;height:auto;max-height:none;overflow:visible;margin:0;border-radius:18px;border:1px solid #E3EBF3;box-shadow:0 2px 12px rgba(16,40,64,.05);background:#fff;padding:14px}
+#sheetWrap.inline .sheet.sheet-full{max-height:none;padding:14px}
+#popWrap.inline .pop-sheet.pop-full{position:static;inset:auto;height:auto;max-height:none;width:auto;border-radius:18px;padding:14px;display:block;overflow:visible}
+#popWrap.inline .pop-full .ip-body{overflow:visible;max-height:none}
+#sheetWrap.inline .sheet,#popWrap.inline .pop-sheet{max-height:72vh;overflow:auto;-webkit-overflow-scrolling:touch}
+#popWrap.inline .pop-full .ip-bar{position:static}
+.inl-panel-h{display:flex;justify-content:flex-start;margin:0 0 8px}
+.inl-close{border:0;background:#E9F0F7;color:#5B7893;font-size:13.5px;font-weight:700;font-family:inherit;border-radius:12px;padding:7px 12px;cursor:pointer}
+
+/* اختيارات جوّه الصفحة: كروت بيضا زي باقي التطبيق */
+#popWrap.inline .cat-card,#sheetWrap.inline .cat-card{background:#fff;border:1px solid #E3EBF3;box-shadow:0 2px 10px rgba(16,40,64,.045);height:auto;min-height:86px;border-radius:16px}
+#popWrap.inline .cat-card .cc-n,#sheetWrap.inline .cat-card .cc-n{color:#12395C}
+#popWrap.inline .cat-card .cc-c,#sheetWrap.inline .cat-card .cc-c{color:#7C8FA5}
+#popWrap.inline .cat-card.picked,#sheetWrap.inline .cat-card.picked{background:#EDF2F8!important;border-color:#DCE6F1!important}
+#popWrap.inline .cat-card.picked .cc-n,#sheetWrap.inline .cat-card.picked .cc-n{color:#7C8FA5!important}
+#popWrap.inline .cat-grid,#sheetWrap.inline .cat-grid{grid-auto-rows:auto;align-items:start}
+.sheet-x{width:auto;min-width:34px;padding:0 10px;font-size:13px;font-weight:700;border-radius:11px;background:#E9F0F7;color:#5B7893;border:0;height:34px;line-height:1;font-family:inherit;cursor:pointer}

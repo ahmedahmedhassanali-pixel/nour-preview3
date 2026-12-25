@@ -578,22 +578,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     var p = $('#popWrap'), s = $('#sheetWrap');
     return !!((p && !p.hidden) || (s && !s.hidden));
   }
-  function syncScrollLock() {
-    var need = anyOverlayOpen();
-    if (need && !scrollLocked) {
-      scrollLockY = window.scrollY || window.pageYOffset || 0;
-      document.documentElement.classList.add('scroll-lock');
-      document.body.classList.add('scroll-lock');
-      document.body.style.top = (-scrollLockY) + 'px';
-      scrollLocked = true;
-    } else if (!need && scrollLocked) {
-      document.documentElement.classList.remove('scroll-lock');
-      document.body.classList.remove('scroll-lock');
-      document.body.style.top = '';
-      scrollLocked = false;
-      window.scrollTo(0, scrollLockY);
-    }
-  }
+  function syncScrollLock() { return; }
 
   /* ---------- sheet ---------- */
   var sheetPushed = false;
@@ -601,58 +586,53 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     var w = $('#sheetWrap');
     return !!(w && !w.hidden && w.classList.contains('open'));
   }
+  function panelHost() {
+    var h = $('#inlineSec .inl-b');
+    if (h) return h;
+    return $('#view');
+  }
+  function parkPanel(el) {
+    var app = $('#app');
+    if (el && app && el.parentNode !== app) app.appendChild(el);
+  }
   function openSheet(html, noClose) {
     var tst = $('#toast');
     if (tst) { tst.classList.remove('show'); tst.hidden = true; }
     var w = $('#sheetWrap');
+    var host = panelHost();
+    if (host && w.parentNode !== host) host.appendChild(w);
     w.hidden = false;
-    var xr = noClose ? '' : '<div class="sheet-xrow"><button class="sheet-x" id="sheetX" aria-label="قفل">&times;</button></div>';
-    w.innerHTML = '<div class="sheet-bg"></div><div class="sheet">' + xr + html + '</div>';
+    w.classList.add('inline');
+    w.innerHTML = (noClose ? '' : '<div class="inl-panel-h"><button type="button" class="inl-close" id="sheetX">إغلاق</button></div>') + '<div class="sheet">' + html + '</div>';
     var sx = w.querySelector('#sheetX'); if (sx) sx.addEventListener('click', function () { closeSheet(); });
     requestAnimationFrame(function () { w.classList.add('open'); });
-    syncScrollLock();
-    if (!sheetPushed) { try { history.pushState({ beboSheet: 1 }, ''); sheetPushed = true; } catch (e) { } }
+    setTimeout(function () { try { w.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }, 70);
     return w;
   }
   function closeSheet(skipHistory) {
     quoteNewItemRow = -1;
     var w = $('#sheetWrap'); if (!w) return;
-    var was = sheetVisible();
     w.classList.remove('open'); w.hidden = true; w.innerHTML = '';
-    syncScrollLock();
-    if (was && sheetPushed && !skipHistory) {
-      sheetPushed = false;
-      try { history.back(); } catch (e) { }
-    } else if (skipHistory) {
-      sheetPushed = false;
-    }
+    sheetPushed = false;
   }
   function popVisible() { var p = $('#popWrap'); return !!(p && !p.hidden); }
   var popPushed = false;
   function openPop(html, noX) {
     var p = $('#popWrap'); if (!p) return null;
     var tst = $('#toast'); if (tst) { tst.classList.remove('show'); tst.hidden = true; }
+    var host = panelHost();
+    if (host && p.parentNode !== host) host.appendChild(p);
     p.hidden = false;
-    p.innerHTML = '<div class="pop-bg"></div><div class="pop-sheet' + (noX ? ' pop-plain' : '') + '">' +
-      (noX ? '' : '<div class="sheet-xrow"><button class="sheet-x" id="popX" aria-label="قفل">&times;</button></div>') + html + '</div>';
-    var px = p.querySelector('#popX'); if (px) px.addEventListener('click', function () { closePop(); });
+    p.classList.add('inline');
+    p.innerHTML = (noX ? '' : '<div class="inl-panel-h"><button type="button" class="inl-close" id="popX">إغلاق</button></div>') + '<div class="pop-sheet pop-plain">' + html + '</div>';
+    var px = p.querySelector('#popX'); if (px) px.onclick = function () { closePop(); };
     requestAnimationFrame(function () { p.classList.add('open'); });
-    syncScrollLock();
-    /* خطوة في التاريخ عشان زر الباك يقفل الشاشة المفتوحة بس وميخرجش من الصفحة */
-    if (!sheetPushed) { try { history.pushState({ beboSheet: 1 }, ''); sheetPushed = true; popPushed = true; } catch (e) { } }
+    setTimeout(function () { try { p.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }, 70);
     return p;
   }
   function closePop(skipHistory) {
     var p = $('#popWrap'); if (!p) return;
-    var was = !p.hidden;
     p.classList.remove('open'); p.hidden = true; p.innerHTML = '';
-    syncScrollLock();
-    if (was && popPushed && !skipHistory) {
-      popPushed = false; sheetPushed = false;
-      try { history.back(); } catch (e) { }
-    } else if (skipHistory) {
-      popPushed = false;
-    }
   }
   function closeTop(skipHistory) { if (popVisible()) closePop(); else closeSheet(skipHistory); }
   window.addEventListener('popstate', function () {
@@ -865,7 +845,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     else return '';
     return '<div class="inl" id="inlineSec" data-sec="' + esc(n) + '">' +
       '<div class="inl-h"><b>' + esc(title) + '</b>' +
-      '<button type="button" class="inl-x" id="inlClose" aria-label="قفل">&times;</button></div>' +
+      '<button type="button" class="inl-x" id="inlClose">إغلاق</button></div>' +
       '<div class="inl-b">' + body + '</div></div>';
   }
 
@@ -894,6 +874,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
   function syncBackBtn() { var b = $('#barBack'); if (b) b.hidden = true; }
   function renderBase() {
     var v = $('#view'); if (!v) return;
+    parkPanel($('#sheetWrap')); parkPanel($('#popWrap'));
     v.innerHTML = homeView();
     wireHome();
     wireSection();
@@ -2122,7 +2103,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     }).join('');
     openPop('<div class="ip-sheet">' +
       '<div class="ip-bar"><div class="ip-title"><span>معاينة حركة المخزون — ' + esc(rpLabel(m)) + '</span></div>' +
-      '<button class="sheet-x" id="spClose" aria-label="قفل">&times;</button></div>' +
+      '<button class="sheet-x" id="spClose">إغلاق</button></div>' +
       '<div class="ip-body">' +
       (groups.length ? body : '<div class="q-hint">لسه مفيش أنواع.</div>') +
       '</div></div>', true);
@@ -2142,7 +2123,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
       }).join('');
       openPop('<div class="ip-sheet">' +
         '<div class="ip-bar"><div class="ip-title"><span>إضافة نوع</span></div>' +
-        '<button class="sheet-x" id="saClose" aria-label="قفل">&times;</button></div>' +
+        '<button class="sheet-x" id="saClose">إغلاق</button></div>' +
         '<div class="ip-body">' +
         (cats.length
           ? '<div class="lst lst-plain"><div class="unit-grid">' + grid + '</div></div>'
@@ -2164,7 +2145,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     }).join('') : '<div class="q-hint">مفيش أنواع في اسم الصنف ده لسه.</div>';
     openPop('<div class="ip-sheet">' +
       '<div class="ip-bar"><div class="ip-title"><span>إضافة نوع — ' + esc(cat) + '</span></div>' +
-      '<button class="sheet-x" id="saClose" aria-label="قفل">&times;</button></div>' +
+      '<button class="sheet-x" id="saClose">إغلاق</button></div>' +
       '<div class="ip-body">' +
       '<button type="button" class="btn wide" id="saAddHere">+ نوع جديد في «' + esc(cat) + '»</button>' +
       '<div class="lst lst-plain" style="margin-top:12px">' + list + '</div>' +
@@ -2869,7 +2850,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
   /* ---------- الموردين ---------- */
   function itemPickSheet(cb) {
     var list = S.items.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
-    openPop('<div class="sp-xrow"><button type="button" class="sheet-x" id="spCloseX" aria-label="قفل">&times;</button></div>' +
+    openPop('<div class="sp-xrow"><button type="button" class="sheet-x" id="spCloseX">إغلاق</button></div>' +
       '<div class="sheet-h">اختار النوع</div><div class="lst lst-plain" id="spItemList"></div>');
     try { var ps = document.querySelector('#popWrap .pop-sheet'); if (ps) ps.classList.add('pop-full'); } catch (e) { }
     var cx0 = $('#spCloseX'); if (cx0) cx0.onclick = function () { closePop(); };
@@ -3133,9 +3114,13 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     });
     return out;
   }
-  function qipAdd(it, unit) { return qipIsInv() ? addPickedLine(it, unit) : quotePickItem(it, unit); }
+  function qipAdd(it, unit) {
+    var rr = qipIsInv() ? addPickedLine(it, unit) : quotePickItem(it, unit);
+    if (qipIsInv()) { try { redrawForm(); } catch (e) { } }
+    return rr;
+  }
   function qipRemoveAt(i) {
-    if (qipIsInv()) { if (draft && draft.lines[i]) { draft.lines.splice(i, 1); saveDraft(); } return; }
+    if (qipIsInv()) { if (draft && draft.lines[i]) { draft.lines.splice(i, 1); saveDraft(); redrawForm(); } return; }
     var q = ensureQuote();
     if (q.rows.length <= 1) q.rows[0] = { n: '', t: '', w: '', p: '' };
     else q.rows.splice(i, 1);
@@ -3191,6 +3176,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
         n++; return false;
       });
       saveDraft();
+      try { redrawForm(); } catch (e) { }
       return n;
     }
     var q = ensureQuote();
@@ -3295,7 +3281,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     openPop('<div class="ip-sheet">' +
       '<div class="ip-bar">' +
       '<div class="ip-title"><span>إضافة نوع</span>' + (picked.length ? '<span class="badge">' + picked.length + ' نوع</span>' : '') + '</div>' +
-      '<button class="sheet-x" id="qipClose" aria-label="قفل">&times;</button>' +
+      '<button class="sheet-x" id="qipClose">إغلاق</button>' +
       '</div>' +
       '<div class="ip-body">' + body + '</div>' +
       sumHtml +
@@ -3447,7 +3433,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     openPop('<div class="ip-sheet">' +
       '<div class="ip-bar">' +
       '<div class="ip-title"><span>تعديل السطر</span></div>' +
-      '<button class="sheet-x" id="qipClose" aria-label="قفل">&times;</button>' +
+      '<button class="sheet-x" id="qipClose">إغلاق</button>' +
       '</div>' +
       '<div class="ip-body">' +
       '<div class="qedit-n">' + esc(row.name || '') + (row.unit ? ' <em>· ' + esc(row.unit) + '</em>' : '') + '</div>' +
@@ -3636,7 +3622,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     }).join('');
     openPop('<div class="ip-sheet">' +
       '<div class="ip-bar"><div class="ip-title"><span>أنواع القائمة</span></div>' +
-      '<button class="sheet-x" id="plClose" aria-label="قفل">&times;</button></div>' +
+      '<button class="sheet-x" id="plClose">إغلاق</button></div>' +
       '<div class="ip-body">' +
       (rowsHtml ? '<div class="ps-wrap">' + rowsHtml + '</div>' : '') +
       '<div class="ip-name">الأنواع</div>' +
