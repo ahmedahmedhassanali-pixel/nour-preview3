@@ -1861,3 +1861,12 @@ body,#app{background:#EEF3F9;color:#0F3557}
 .dh-edit{background:#EDF4FB;color:#12395C}
 .doc-body{background:#fff}
 .doc-sec{color:#0F3557}
+
+/* ===== قسم جوّه نفس الصفحة (بدون تنقل ولا URL) ===== */
+.inl{margin:4px 0 14px;scroll-margin-top:86px}
+.inl-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:9px 12px;background:#fff;border-radius:16px;border:1px solid #E3EBF3;box-shadow:0 2px 12px rgba(16,40,64,.045)}
+.inl-h b{font-size:16px;font-weight:800;color:var(--ink,#0F3557);letter-spacing:-.2px}
+.inl-x{width:34px;height:34px;flex:0 0 auto;border:0;border-radius:12px;background:#E9F0F7;color:#7C8FA5;font-size:20px;line-height:1;font-family:inherit;padding:0 0 3px;cursor:pointer}
+.inl-x:active{background:#DCE7F2}
+.inl-b{display:block}
+.inv-inline{display:block}
