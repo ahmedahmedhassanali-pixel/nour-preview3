@@ -1891,3 +1891,8 @@ body,#app{background:#EEF3F9;color:#0F3557}
 #popWrap.inline .cat-card.picked .cc-n,#sheetWrap.inline .cat-card.picked .cc-n{color:#7C8FA5!important}
 #popWrap.inline .cat-grid,#sheetWrap.inline .cat-grid{grid-auto-rows:auto;align-items:start}
 .sheet-x{width:auto;min-width:34px;padding:0 10px;font-size:13px;font-weight:700;border-radius:11px;background:#E9F0F7;color:#5B7893;border:0;height:34px;line-height:1;font-family:inherit;cursor:pointer}
+
+/* الأيقونة المفتوحة تبان */
+.g3-act.g3-on{background:#12395C;box-shadow:0 6px 16px rgba(18,57,92,.22)}
+.g3-act.g3-on i{background:rgba(255,255,255,.16);color:#fff}
+.g3-act.g3-on b{color:#fff}
