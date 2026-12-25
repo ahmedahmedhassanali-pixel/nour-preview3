@@ -832,11 +832,28 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     if (!box) box = a;
     if (box && box.parentNode) box.parentNode.insertBefore(s, box.nextSibling);
   }
-  function closeInline() { inline = null; invSheetOpen = false; inlineAnchor = ''; render(); }
+  function scrollAnchorBack(href) {
+    if (!href) return;
+    setTimeout(function () {
+      var a = null;
+      try { a = document.querySelector('#view a[href="' + String(href).replace(/["\\]/g, '\\$&') + '"]'); } catch (e) { a = null; }
+      if (!a) return;
+      var box = null;
+      try { box = a.closest('.g3-grp, .g3-last, .g3-row, .g3-stats, .g3-low, .card'); } catch (e) { box = null; }
+      if (!box) box = a;
+      var top = box.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - 88;
+      try { window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, top)); }
+    }, 150);
+  }
+  function closeInline() { var h = inlineAnchor; inline = null; invSheetOpen = false; inlineAnchor = ''; render(); scrollAnchorBack(h); }
   function openInline(href) {
     var t = hrefToInline(href);
     if (t.name === 'home') { closeInline(); return; }
-    if (t.name === 'new' || t.name === 'edit') { inlineAnchor = href; openInvoiceSheet(t.name === 'edit' ? t.id : ''); return; }
+    if (t.name === 'new' || t.name === 'edit') {
+      /* نفس الأيقونة تاني = تقفل */
+      if (inline && inline.name === 'form') { inlineAnchor = ''; closeInvoiceSheet(); return; }
+      inlineAnchor = href; openInvoiceSheet(t.name === 'edit' ? t.id : ''); return;
+    }
     if (inline && inline.name === t.name && String(inline.id || '') === String(t.id || '')) { closeInline(); return; }
     inline = t;
     inlineAnchor = href;
@@ -960,8 +977,10 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
   function reopenInvoiceSheet() { openInvoiceSheet('', true); }
   function closeInvoiceSheet() {
     if (draft && !draft.id) parkDraft();
-    invSheetOpen = false; inline = null;
+    var h = inlineAnchor;
+    invSheetOpen = false; inline = null; inlineAnchor = '';
     render();
+    scrollAnchorBack(h);
   }
   function confirmDeleteInvoice() {
     if (!draft || !draft.id) return;
