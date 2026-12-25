@@ -818,7 +818,8 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
       catch (e) { window.scrollTo(0, Math.max(0, top)); }
     };
     setTimeout(go, 140);
-    setTimeout(go, 460);
+    setTimeout(go, 420);
+    setTimeout(go, 780);
   }
   /* القسم بيتحط تحت الأيقونة اللي اتضغطت على طول */
   function placeSection() {
@@ -1007,6 +1008,13 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     e.stopPropagation();
     openInline(a.getAttribute('href'));
   }, true);
+  /* أي لينك قديم بيحط # في العنوان: نرجّعه للرئيسية ونفتح القسم جواها */
+  window.addEventListener('hashchange', function () {
+    var h = location.hash;
+    cleanUrl();
+    if (!h || h === '#/' ) { closeInline(); return; }
+    openInline(h);
+  });
 
   /* ---------- invoices list ---------- */
   /* ---------- الرئيسية: أرقام + مخزون ---------- */
