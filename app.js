@@ -1611,7 +1611,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     var eb = $('#editBtn'); if (eb) eb.onclick = function () { openInvoiceSheet(id); };
     var pb = $('#pvInvBtn'); if (pb) pb.onclick = function () { previewInvoiceSheet(id); };
     if (noAutoPreview) { noAutoPreview = false; return; }
-    setTimeout(function () { if (route.name === 'invoice' && route.id === id && !popVisible()) previewInvoiceSheet(id); }, 120);
+    /* مفيش معاينة منبثقة لوحدها — الفاتورة بتفتح على شاشتها، والمعاينة بزر «عرض وإرسال» */
   }
 
   /* ---------- data (items + customers) ---------- */
