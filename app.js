@@ -803,19 +803,43 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     return { name: p[0] || 'home', id: p[1] || '' };
   }
   function cleanUrl() { try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) { } }
+  var inlineAnchor = '';
   function scrollToInline() {
-    setTimeout(function () {
-      var s = $('#inlineSec');
-      if (s && s.scrollIntoView) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 90);
+    var go = function () {
+      var s = $('#inlineSec'); if (!s) return;
+      var sy = window.scrollY || window.pageYOffset || 0;
+      var top = s.getBoundingClientRect().top + sy - 88;
+      var prev = s.previousElementSibling;
+      if (prev && prev.getBoundingClientRect) {
+        var pr = prev.getBoundingClientRect();
+        if (pr.height && pr.height < 320) top = Math.min(top, pr.top + sy - 88);
+      }
+      try { window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
+      catch (e) { window.scrollTo(0, Math.max(0, top)); }
+    };
+    setTimeout(go, 140);
+    setTimeout(go, 460);
   }
-  function closeInline() { inline = null; invSheetOpen = false; render(); }
+  /* القسم بيتحط تحت الأيقونة اللي اتضغطت على طول */
+  function placeSection() {
+    var s = $('#inlineSec'); if (!s) return;
+    if (!inlineAnchor) return;
+    var a = null;
+    try { a = document.querySelector('#view a[href="' + String(inlineAnchor).replace(/["\\]/g, '\\$&') + '"]'); } catch (e) { a = null; }
+    if (!a) return;
+    var box = null;
+    try { box = a.closest('.g3-grp, .g3-last, .g3-row, .g3-stats, .g3-low, .card'); } catch (e) { box = null; }
+    if (!box) box = a;
+    if (box && box.parentNode) box.parentNode.insertBefore(s, box.nextSibling);
+  }
+  function closeInline() { inline = null; invSheetOpen = false; inlineAnchor = ''; render(); }
   function openInline(href) {
     var t = hrefToInline(href);
     if (t.name === 'home') { closeInline(); return; }
-    if (t.name === 'new' || t.name === 'edit') { openInvoiceSheet(t.name === 'edit' ? t.id : ''); return; }
+    if (t.name === 'new' || t.name === 'edit') { inlineAnchor = href; openInvoiceSheet(t.name === 'edit' ? t.id : ''); return; }
     if (inline && inline.name === t.name && String(inline.id || '') === String(t.id || '')) { closeInline(); return; }
     inline = t;
+    inlineAnchor = href;
     invSheetOpen = false;
     render();
     scrollToInline();
@@ -845,7 +869,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     else if (n === 'stock') body = stockView();
     else if (n === 'invoices') body = invoicesView();
     else return '';
-    return '<div class="inl" id="inlineSec" data-sec="' + esc(n) + '">' +
+    return '<div class="inl" id="inlineSec" data-inl="' + esc(n) + '">' +
       '<div class="inl-h"><b>' + esc(title) + '</b>' +
       '<button type="button" class="inl-x" id="inlClose">إغلاق</button></div>' +
       '<div class="inl-b">' + body + '</div></div>';
@@ -878,6 +902,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     var v = $('#view'); if (!v) return;
     parkPanel($('#sheetWrap')); parkPanel($('#popWrap'));
     v.innerHTML = homeView();
+    placeSection();
     wireHome();
     wireSection();
     var t = $('#barTitle'); if (t) t.textContent = 'الرئيسية';
@@ -2003,11 +2028,13 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
       '<button class="newsec" id="newCat"><span class="ns-plus">+</span><span>اسم صنف جديد</span></button>';
   }
   function wireStock() {
-    $$('[data-sec]').forEach(function (b) {
+    $$('.stk-sech-t[data-sec]').forEach(function (b) {
       b.onclick = function () {
         var cat = b.getAttribute('data-sec');
         var sec = b.closest('.stk-sec');
+        if (!sec) return;
         var box = sec.querySelector('.stk-secb');
+        if (!box) return;
         var open = box.hasAttribute('hidden');
         if (open) box.removeAttribute('hidden'); else box.setAttribute('hidden', '');
         ui.stockSecs = ui.stockSecs || {};
