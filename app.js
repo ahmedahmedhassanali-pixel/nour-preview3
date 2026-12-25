@@ -1067,7 +1067,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
       '</div>' +
       lowHtml +
       '<div class="g3-grp sell"><div class="g3-h"><i></i><b>المبيعات</b></div><div class="g3-row3">' +
-      g3Act('#/new', 'receipt', 'فاتورة', true) +
+      g3Act('#/new', 'receipt', 'فاتورة') +
       g3Act('#/quote', 'sheet', 'عرض سعر') +
       g3Act('#/plist', 'box', 'قائمة منتجات') +
       '</div></div>' +
