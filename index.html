@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شركة النور — الفواتير</title>
+<meta name="theme-color" content="#0F2A44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="شركة النور">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="build" content="nour-pv3b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css?v=nour-pv3b">
+<script>
+/* التسجيل فورًا عشان الكاش يتعمل حتى لو التحميل اتقطع */
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  var BUILD = (document.querySelector('meta[name="build"]') || {}).content || 'v1';
+  var hadCtrl = !!navigator.serviceWorker.controller;
+  var RK = 'bebo.reloadedFor';
+  var TK = 'bebo.lastTry';
+  var BASE_SCOPE = location.origin + location.pathname.replace(/[^/]*$/, '');
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadCtrl) return;
+    if (sessionStorage.getItem(RK) !== BUILD) { sessionStorage.setItem(RK, BUILD); }
+    setTimeout(function () { location.replace(location.pathname + '?u=' + Date.now()); }, 300);
+  });
+  navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+    reg.update().catch(function () {});
+    setInterval(function () { reg.update().catch(function () {}); }, 300000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
+  }).catch(function () {});
+  /* مسح كاش النور بس وتسجيل السيرفس وركر بتاعه بس — مش بنلمس أي تطبيق تاني على نفس الدومين */
+  var hardRefresh = function () {
+    return caches.keys()
+      .then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('nour-') === 0; }).map(function (k) { return caches.delete(k); })); })
+      .then(function () { return navigator.serviceWorker.getRegistrations(); })
+      .then(function (rs) {
+        return Promise.all(rs.filter(function (r) { return String(r.scope || '').indexOf(BASE_SCOPE) === 0; })
+          .map(function (r) { return r.unregister(); }));
+      })
+      .then(function () { location.replace(location.pathname + '?u=' + Date.now()); });
+  };
+  window.beboCheckUpdate = function (manual) {
+    return fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.build && j.build !== BUILD) {
+          var last = Number(sessionStorage.getItem(TK) || 0);
+          if (Date.now() - last > 15000) {
+            sessionStorage.setItem(RK, j.build);
+            sessionStorage.setItem(TK, String(Date.now()));
+            return hardRefresh();
+          }
+          return;
+        }
+        sessionStorage.removeItem(RK);
+        return navigator.serviceWorker.getRegistrations()
+          .then(function (rs) { return Promise.all(rs.map(function (r) { return r.update().catch(function () {}); })); })
+          .then(function () { if (manual && window.__bebotoast) window.__bebotoast('أحدث نسخة \u2713'); });
+      })
+      .catch(function () { if (manual && window.__bebotoast) window.__bebotoast('محتاج نت عشان أتأكد من التحديث'); });
+  };
+  window.beboCheckUpdate(false);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) window.beboCheckUpdate(false); });
+  window.addEventListener('focus', function () { window.beboCheckUpdate(false); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) window.beboCheckUpdate(false); });
+  setInterval(function () { if (!document.hidden) window.beboCheckUpdate(false); }, 60000);
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <header class="appbar">
+    <button class="appbar-back" id="barBack" hidden aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="appbar-title" id="barTitle">الفواتير</div>
+    <div class="appbar-brand"><span class="appbar-logo"><img src="icons/logo-header.png" alt="شركة النور"></span>شركة النور</div>
+    <div class="brand">
+      <span class="brand-logo"><img src="icons/logo-header.png" alt="النور"></span>
+      <span class="brand-txt">
+        <b>النور لتوريد خامات ومنتجات البوليستر والفيبرجلاس</b>
+        <em>AL NOOR COMPANY FOR POLYESTER &amp; FIBERGLASS</em>
+      </span>
+    </div>
+  </header>
+
+  <main id="view" class="screen"><div class="boot-msg" id="bootMsg" aria-label="بحمّل"><span class="boot-dot"></span><span class="boot-dot"></span><span class="boot-dot"></span></div></main>
+
+
+  <div class="fabbar" id="fabBar">
+    <button class="fab" id="fabNew" aria-label="إضافة فاتورة">
+      <span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>إضافة فاتورة</span>
+    </button>
+    <button class="fab sec" id="fabQuote" aria-label="عرض سعر">
+      <span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>عرض سعر</span>
+    </button>
+  </div>
+  <div id="sheetWrap" hidden></div>
+  <div id="popWrap" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<audio id="sfx" src="sfx/confirm.mp3" preload="auto"></audio>
+
+<div id="pdfHost" aria-hidden="true"></div>
+<div id="quoteHost" aria-hidden="true"></div>
+
+<script src="libs/jspdf.umd.min.js"></script>
+<script src="libs/html2canvas.min.js"></script>
+<script src="sheetgen.js?v=nour-pv3b"></script>
+<script src="logo-data.js?v=nour-pv3b"></script>
+<script src="quote.js?v=nour-pv3b"></script>
+<script src="app.js?v=nour-pv3b"></script>
+<script src="import.js?v=nour-pv3b"></script>
+<script src="pdf.js?v=nour-pv3b"></script>
+<script>
+/* لو التطبيق ما اشتغلش (الملفات ماجتش) نعيد المحاولة بهدوء من غير أي كلام على الشاشة */
+(function () {
+  var KEY = 'bebo.bootTry';
+  function check() {
+    if (window.BeboApp) { try { sessionStorage.removeItem(KEY); } catch (e) { } return; }
+    var n = 0;
+    try { n = Number(sessionStorage.getItem(KEY) || 0); } catch (e) { }
+    try { sessionStorage.setItem(KEY, String(n + 1)); } catch (e) { }
+    var wait = n < 3 ? (600 + n * 600) : 12000;
+    setTimeout(function () { location.replace(location.pathname + '?r=' + Date.now()); }, wait);
+  }
+  if (document.readyState === 'complete') setTimeout(check, 900);
+  else window.addEventListener('load', function () { setTimeout(check, 900); });
+})();
+</script>
+</body>
+</html>
