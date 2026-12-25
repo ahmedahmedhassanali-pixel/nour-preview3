@@ -598,6 +598,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
   function openSheet(html, noClose) {
     var tst = $('#toast');
     if (tst) { tst.classList.remove('show'); tst.hidden = true; }
+    if (popVisible()) closePop(true);
     var w = $('#sheetWrap');
     var host = panelHost();
     if (host && w.parentNode !== host) host.appendChild(w);
@@ -620,6 +621,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
   function openPop(html, noX) {
     var p = $('#popWrap'); if (!p) return null;
     var tst = $('#toast'); if (tst) { tst.classList.remove('show'); tst.hidden = true; }
+    if (sheetVisible()) closeSheet(true);
     var host = panelHost();
     if (host && p.parentNode !== host) host.appendChild(p);
     p.hidden = false;
