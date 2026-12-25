@@ -1896,3 +1896,9 @@ body,#app{background:#EEF3F9;color:#0F3557}
 .g3-act.g3-on{background:#12395C;box-shadow:0 6px 16px rgba(18,57,92,.22)}
 .g3-act.g3-on i{background:rgba(255,255,255,.16);color:#fff}
 .g3-act.g3-on b{color:#fff}
+
+/* تبديل عرض سعر / قائمة منتجات جوه عنوان القسم */
+.inl-h.inl-tabs{padding:8px 10px}
+.inl-tb{display:flex;gap:6px;min-width:0}
+.inl-tbo{border:0;font:inherit;font-weight:800;font-size:13.5px;color:#1B3A5A;background:#EEF3F9;padding:8px 12px;border-radius:999px;white-space:nowrap}
+.inl-tbo.on{background:#0F2A44;color:#fff;box-shadow:0 3px 10px rgba(15,42,68,.22)}
