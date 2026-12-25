@@ -2752,7 +2752,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     host.style.transform = 'scale(' + sc + ')';
     host.style.right = Math.max(0, Math.round((w - 794 * sc) / 2)) + 'px';
     frame.style.height = Math.round(1123 * sc) + 'px';
-    try { clearTimeout(window.__qpb); window.__qpb = setTimeout(function () { prebuildQuote(); }, 900); } catch (e) { }
+    /* مش بنجهّز الملفات غير لما تطلبها — التجهيز في الخلفية بيعلّق الشاشة مع بيانات كتير */
     Array.prototype.forEach.call(host.querySelectorAll('[data-pv]'), function (tr) {
       tr.onclick = function () { lineEditPop(+tr.getAttribute('data-pv')); };
     });
@@ -2813,7 +2813,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     var spng = $('#pvSendPng'); if (spng) spng.onclick = function () { shareOne(id, 'png'); };
     var spdf = $('#pvSendPdf'); if (spdf) spdf.onclick = function () { shareOne(id, 'pdf'); };
     var sdl = $('#pvDl'); if (sdl) sdl.onclick = function () { downloadBoth(id); };
-    try { setTimeout(function () { prebuildInv(id); }, 600); } catch (e) { }
+    /* مش بنجهّز الملفات غير لما تطلبها */
   }
   /* ---------- كشف حساب العميل ---------- */
   function stModel(custId) {
@@ -3589,7 +3589,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     host.style.transform = 'scale(' + sc + ')';
     host.style.right = Math.max(0, Math.round((w - 794 * sc) / 2)) + 'px';
     frame.style.height = Math.round(1123 * sc) + 'px';
-    try { clearTimeout(window.__plpb); window.__plpb = setTimeout(function () { prebuildPlist(); }, 900); } catch (e) { }
+    /* مش بنجهّز الملفات غير لما تطلبها */
   }
   var plCache = null;
   function plistSig(L) {
