@@ -322,7 +322,9 @@
   function lineIsItem(it, l) {
     if (!it || !l) return false;
     var iid = String(it.id || '');
-    if (iid && l.itemId && String(l.itemId) === iid) return true;
+    /* السطر مربوط بنوع معيّن: نطابقه بالـid بس، عشان الأنواع اللي بنفس الاسم ميتلخبطوش */
+    if (l.itemId) return !!iid && String(l.itemId) === iid;
+    if (iid && l.iid) return String(l.iid) === iid;
     var a = normName(it.name), b = normName(l.name);
     return !!a && a === b;
   }
@@ -766,7 +768,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
       id: inv.id, no: inv.no, date: inv.date, customerId: inv.customerId || '', cName: inv.cName || '',
       cPhone: inv.cPhone || '', cArea: inv.cArea || '',
       vat: !!inv.vat,
-      lines: (inv.lines || []).map(function (l) { var it = S.items.filter(function (x) { return x.name === l.name; })[0]; return { itemId: it ? it.id : '', name: l.name, unit: l.unit, kg: l.kg, qty: l.qty, price: l.price }; }),
+      lines: (inv.lines || []).map(function (l) { var it = l.itemId ? findItem(l.itemId) : S.items.filter(function (x) { return x.name === l.name; })[0]; return { itemId: it ? it.id : '', name: l.name, unit: l.unit, kg: l.kg, qty: l.qty, price: l.price }; }),
       discount: inv.discount || '', shipping: inv.shipping || '', paid: inv.paid, note: inv.note || '',
       draft: !!inv.draft, createdAt: inv.createdAt || ''
     };
@@ -1565,7 +1567,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
       vat: !!d.vat,
       date: d.date || todayStr(),
       customerId: d.customerId || '', cName: d.cName || '', cPhone: d.cPhone || '', cArea: d.cArea || '',
-      lines: lines.map(function (l) { return { name: String(l.name).trim(), unit: l.unit || '', kg: lineKg(l), qty: r2(l.qty), price: r2(l.price) }; }),
+      lines: lines.map(function (l) { return { itemId: l.itemId || '', name: String(l.name).trim(), unit: l.unit || '', kg: lineKg(l), qty: r2(l.qty), price: r2(l.price) }; }),
       discount: r2(d.discount), shipping: r2(d.shipping),
       paid: (d.paid === '' || d.paid == null) ? t.total : r2(d.paid),
       note: String(d.note || '').trim(),
@@ -2833,7 +2835,8 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
       if (!same && !x.customerId && nm && String(x.cName || '').trim() === nm) same = true;
       if (!same) return;
       var t = invTotals(x);
-      var paid = r2(Number(String(x.paid == null ? '' : x.paid).replace(/[^\d.]/g, '')) || 0);
+      /* «المدفوع» فاضي = الفاتورة مدفوعة بالكامل (نفس قاعدة الفاتورة نفسها) */
+      var paid = (x.paid == null || x.paid === '') ? r2(t.total) : r2(Number(String(x.paid).replace(/[^\d.]/g, '')) || 0);
       rows.push({ date: x.date || '', no: x.no, total: r2(t.total), paid: paid, due: r2(Math.max(0, r2(t.total - paid))) });
     });
     rows.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || ((a.no || 0) - (b.no || 0)); });
@@ -3208,7 +3211,21 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
   function qipAdd(it, unit) {
     var rr = qipIsInv() ? addPickedLine(it, unit) : quotePickItem(it, unit);
     if (qipIsInv()) { try { redrawForm(); } catch (e) { } }
+    else { try { refreshQuoteBits(); } catch (e) { } }
     return rr;
+  }
+  /* عرض السعر: نحدّث العدّاد والمعاينة من غير ما نقفل المنتقي */
+  function refreshQuoteBits() {
+    if (!inline || inline.name !== 'quote') return;
+    var q = ensureQuote(), n = 0;
+    (q.rows || []).forEach(function (r) {
+      if (r && String(r.t || '').trim() && Number(String(quoteQtyOnly(r)).replace(/[^\d.]/g, '')) > 0) n++;
+    });
+    var cnt = document.querySelector('#qHdrItems .qib-n');
+    if (cnt) { cnt.textContent = n ? n : 'فاضي'; cnt.classList.toggle('off', !n); }
+    var hint = document.querySelector('#inlineSec .q-hint');
+    if (hint) hint.style.display = n ? 'none' : '';
+    try { renderQuotePreview(); } catch (e) { }
   }
   function qipRemoveAt(i) {
     if (qipIsInv()) { if (draft && draft.lines[i]) { draft.lines.splice(i, 1); saveDraft(); redrawForm(); } return; }
