@@ -2124,7 +2124,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
       '<div class="le-nm">' + esc(it.name) + '</div>' +
       '<div class="tiny muted" style="margin:-4px 0 10px">' + esc(rpLabel(m)) + '</div>' +
       '<div class="three">' +
-      '<label class="fld"><span>أول المدة</span><input class="inp num" id="mvOpenIn" type="text" data-qnum inputmode="decimal" min="0" step="any" value="' + esc(hasRec && r.open != null && r.open !== '' ? fmt(r2(r.open)) : fmt(s.open)) + '"></label>' +
+      '<label class="fld"><span>أول المدة (كجم)</span><input class="inp num" id="mvOpenIn" type="text" data-qnum inputmode="decimal" min="0" step="any" value="' + esc(hasRec && r.open != null && r.open !== '' ? fmt(r2(r.open)) : fmt(s.open)) + '"></label>' +
       '<div class="fld"><span>الوارد</span><div class="mv-tot num" id="mvInTot">' + fmt(s.in) + '</div></div>' +
       '</div>' +
 
@@ -2326,7 +2326,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     var mvBlk = id ? ('<div class="mvb">' +
       '<div class="mvb-h">حركة ' + esc(rpLabel(mvM)) + '</div>' +
       '<div class="mvb-g">' +
-      '<label class="mvb-c mvb-open"><span>أول المدة</span><input class="inp num" id="mvOpenIn" type="text" data-qnum inputmode="decimal" value="' + esc(fmt(mvOpenVal)) + '"></label>' +
+      '<label class="mvb-c mvb-open"><span>أول المدة (كجم)</span><input class="inp num" id="mvOpenIn" type="text" data-qnum inputmode="decimal" value="' + esc(fmt(mvOpenVal)) + '"></label>' +
       '<div class="mvb-c"><span>الوارد</span><b class="num">' + fmt(mvS.in) + '</b></div>' +
       '<div class="mvb-c"><span>المبيعات</span><b class="num">' + fmt(mvS.sold) + '</b></div>' +
       '<div class="mvb-c mvb-rem"><span>المتبقي</span><b class="num" id="mvRemOut">' + fmt(mvS.rem) + '</b></div>' +
