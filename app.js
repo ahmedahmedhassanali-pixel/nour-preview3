@@ -621,7 +621,6 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
   function openPop(html, noX) {
     var p = $('#popWrap'); if (!p) return null;
     var tst = $('#toast'); if (tst) { tst.classList.remove('show'); tst.hidden = true; }
-    if (sheetVisible()) closeSheet(true);
     var host = panelHost();
     if (host && p.parentNode !== host) host.appendChild(p);
     p.hidden = false;
@@ -2813,6 +2812,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
   function previewInvoiceSheet(id) {
     var inv = findInv(id);
     if (!inv) return;
+    if (sheetVisible()) closeSheet(true);
     openPop('<div class="qs-frame" id="pvFrame"><div class="qs-scale" id="pvPage"></div></div>' +
       pvSendRow());
     renderInvPage(inv);
@@ -2862,6 +2862,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
   function statementSheet(custId) {
     var m = stModel(custId);
     if (!m.rows.length) { toast('العميل ده لسه مفيش له فواتير'); return; }
+    if (sheetVisible()) closeSheet(true);
     openPop('<div class="qs-frame" id="stFrame"><div class="qs-scale" id="stPage"></div></div>' + stSendRow());
     renderStPage(m);
     var a = $('#stPng'); if (a) a.onclick = function () { shareStmt(custId, 'png'); };
