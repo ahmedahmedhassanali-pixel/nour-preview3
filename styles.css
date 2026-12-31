@@ -1902,3 +1902,11 @@ body,#app{background:#EEF3F9;color:#0F3557}
 .inl-tb{display:flex;gap:6px;min-width:0}
 .inl-tbo{border:0;font:inherit;font-weight:800;font-size:13.5px;color:#1B3A5A;background:#EEF3F9;padding:8px 12px;border-radius:999px;white-space:nowrap}
 .inl-tbo.on{background:#0F2A44;color:#fff;box-shadow:0 3px 10px rgba(15,42,68,.22)}
+
+/* رأس مختصر لعرض السعر وقائمة المنتجات */
+.inl-h.inl-min{padding:7px 10px}
+.inl-cap{font-size:12.5px;font-weight:800;color:#5A7186;letter-spacing:.2px}
+
+/* رأس مختصر: زرار إغلاق لوحده من غير كارت فاضي */
+.inl-h.inl-min{background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 8px;justify-content:flex-start}
+.inl-h.inl-min .inl-x{background:#fff;border:1px solid #E3EBF3;box-shadow:0 2px 8px rgba(16,40,64,.05)}

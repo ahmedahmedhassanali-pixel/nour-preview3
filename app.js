@@ -914,16 +914,10 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     else if (n === 'stock') body = stockView();
     else if (n === 'invoices') body = invoicesView();
     else return '';
+    /* عرض سعر وقائمة منتجات بيتنقلوا من الأيقونات اللي فوق — مفيش شريط تاني مكرر */
     var head;
     if (n === 'quote' || n === 'plist') {
-      /* التبديل نفسه هو عنوان القسم — مفيش اسم مكرر مرتين */
-      var isQ = (n === 'quote');
-      head = '<div class="inl-h inl-tabs">' +
-        '<div class="inl-tb" id="' + (isQ ? 'swQuote' : 'swList') + '">' +
-        '<button type="button" class="inl-tbo' + (isQ ? ' on' : '') + '" data-sw="quote">عرض سعر</button>' +
-        '<button type="button" class="inl-tbo' + (isQ ? '' : ' on') + '" data-sw="list">قائمة منتجات</button>' +
-        '</div>' +
-        '<button type="button" class="inl-x" id="inlClose">إغلاق</button></div>';
+      head = '<div class="inl-h inl-min"><button type="button" class="inl-x" id="inlClose">إغلاق</button></div>';
     } else {
       head = '<div class="inl-h"><b>' + esc(title) + '</b>' +
         '<button type="button" class="inl-x" id="inlClose">إغلاق</button></div>';
