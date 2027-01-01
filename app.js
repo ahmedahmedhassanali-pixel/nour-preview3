@@ -187,6 +187,7 @@
     if (ch) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
   })();
   var BAK_KEY = 'nour_bak_v1', PREV_KEY = 'nour_prev_v1', bakDone = false, recovered = false;
+  var LINK_PREV_KEY = 'nour_prelink_v1';
   function save() {
     try {
       if (!bakDone) {
@@ -227,10 +228,37 @@
 
   /* ربط سطور الفواتير والموردين القديمة بالأنواع: مرة واحدة بس،
      وبس لما المطابق يبقى واحد بالظبط (الاسم، وبعدين الوحدة لو الاسم متكرر).
-     الأرقام ما بتتغيرش — ده بيثبّت الربط بدل مطابقة الاسم وقت العرض. */
+     الأرقام ما بتتغيرش — ده بيثبّت الربط بدل مطابقة الاسم وقت العرض.
+     الترتيب: نسخة احتياطية الأول، وبعد كده الربط، والعلامة تتكتب في الآخر خالص. */
+  var LINK_V = 'v1';
+  /* فهرس الربط الحالي: اللي بيتغير في الترحيل بس (itemId لكل سطر) */
+  function linkIndexOf(st) {
+    var inv = {}, sup = {};
+    ((st && st.invoices) || []).forEach(function (v) {
+      inv[v.id] = (v.lines || []).map(function (l) { return l.itemId || ''; });
+    });
+    ((st && st.suppliers) || []).forEach(function (sp) {
+      sup[sp.id] = (sp.items || []).map(function (l) { return l.itemId || ''; });
+    });
+    return { inv: inv, sup: sup };
+  }
+  /* يرجع الحالة زي ما كانت قبل الربط (بس حقول الربط) — بيسيب أي شغل بعد كده زي ما هو */
+  function restoreLinkIndex(ids) {
+    if (!ids) return false;
+    ((S.invoices) || []).forEach(function (v) {
+      var a = ids.inv && ids.inv[v.id];
+      if (!a) return;
+      (v.lines || []).forEach(function (l, i) { l.itemId = a[i] || ''; });
+    });
+    ((S.suppliers) || []).forEach(function (sp) {
+      var a = ids.sup && ids.sup[sp.id];
+      if (!a) return;
+      (sp.items || []).forEach(function (l, i) { l.itemId = a[i] || ''; });
+    });
+    return true;
+  }
   function migrateLineItemIds() {
-    var V = 'v1';
-    if (S.settings && S.settings.lineLinkV === V) return;
+    if (S.settings && S.settings.lineLinkV === LINK_V) return;
     S.settings = S.settings || {};
     var byName = {};
     (S.items || []).forEach(function (it) {
@@ -245,23 +273,96 @@
       for (var i = 0; i < us.length; i++) { if (normName(us[i].name) === un) return true; }
       return false;
     };
-    var link = function (l) {
-      if (!l || l.itemId) return;
+    var pickFor = function (l) {
       var cand = byName[normName(l.name)] || [];
-      var pick = null;
-      if (cand.length === 1) pick = cand[0];
-      else if (cand.length > 1) {
+      if (cand.length === 1) return cand[0];
+      if (cand.length > 1) {
         var cu = cand.filter(function (it) { return unitFits(it, l.unit); });
-        if (cu.length === 1) pick = cu[0];
+        if (cu.length === 1) return cu[0];
       }
-      if (pick) l.itemId = pick.id;
+      return null;
     };
-    (S.invoices || []).forEach(function (inv) { (inv.lines || []).forEach(link); });
-    (S.suppliers || []).forEach(function (sp) { (sp.items || []).forEach(link); });
-    S.settings.lineLinkV = V;
-    save();
+    /* ١) نسخة محفوظة قبل أي لمسة — لو مفيش مكان نحفظها، الترحيل ما يشتغلش خالص */
+    var before = linkIndexOf(S);
+    try {
+      localStorage.setItem(LINK_PREV_KEY, JSON.stringify({ ts: Date.now(), ids: before, full: S }));
+    } catch (e) {
+      try { localStorage.setItem(LINK_PREV_KEY, JSON.stringify({ ts: Date.now(), ids: before })); }
+      catch (e2) { return; }
+    }
+    /* ٢) الربط — لو حصل أي خطأ في النص، نرجّع زي ما كان */
+    try {
+      (S.invoices || []).forEach(function (inv) {
+        (inv.lines || []).forEach(function (l) {
+          if (!l || l.itemId) return;
+          var pick = pickFor(l);
+          if (pick) l.itemId = pick.id;
+        });
+      });
+      (S.suppliers || []).forEach(function (sp) {
+        (sp.items || []).forEach(function (l) {
+          if (!l || l.itemId) return;
+          var pick = pickFor(l);
+          if (pick) l.itemId = pick.id;
+        });
+      });
+    } catch (e) {
+      restoreLinkIndex(before);
+      return;
+    }
+    /* ٣) العلامة تتكتب بعد ما الربط خلص، وفي نفس الحفظة — يا الاتنين يا ولا حاجة */
+    S.settings.lineLinkV = LINK_V;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(S));
+    } catch (e) {
+      delete S.settings.lineLinkV;
+      toast('المساحة اتملت — اعمل نسخة احتياطية');
+    }
   }
   migrateLineItemIds();
+
+  /* تراجع بضغطة: بيرجّع حقول الربط بس لحالتها قبل الترحيل، وبيسيب أي شغل بعده */
+  function undoRelink() {
+    var raw = null;
+    try { raw = localStorage.getItem(LINK_PREV_KEY); } catch (e) { }
+    if (!raw) { toast('مفيش حاجة أرجّعها'); return; }
+    var ids = null;
+    try { ids = (JSON.parse(raw) || {}).ids; } catch (e) { }
+    if (!ids) { toast('مش عارف أرجّعها'); return; }
+    restoreLinkIndex(ids);
+    S.settings = S.settings || {};
+    S.settings.lineLinkV = LINK_V; /* ما نعيدهوش تاني */
+    save(); stockClearCache(); render();
+    toast('رجعت زي ما كانت قبل الربط');
+  }
+
+  /* الأصناف اللي ليها سطور قديمة ملتبسة: اسم + وحدة + عدد السطور */
+  function staleList() {
+    var byName = {}, rows = {};
+    (S.items || []).forEach(function (it) {
+      var k = normName(it.name);
+      if (!k) return;
+      (byName[k] = byName[k] || []).push(it);
+    });
+    var add = function (l) {
+      if (!l || l.itemId) return;
+      var c = byName[normName(l.name)];
+      if (!c || c.length < 2) return;
+      c.forEach(function (it) {
+        var k = it.id;
+        if (!rows[k]) rows[k] = { name: it.name, cat: catOf(it), unit: '', n: 0 };
+        rows[k].n++;
+      });
+    };
+    (S.invoices || []).forEach(function (inv) { (inv.lines || []).forEach(add); });
+    (S.suppliers || []).forEach(function (sp) { (sp.items || []).forEach(add); });
+    return Object.keys(rows).map(function (k) {
+      var it = findItem(k), u = it ? itemUnits(it)[0] : null;
+      var r = rows[k];
+      r.unit = u ? unitLbl(u.name, u.kg) : '';
+      return r;
+    }).sort(function (a, b) { return b.n - a.n || String(a.name).localeCompare(String(b.name), 'ar'); });
+  }
 
   /* الأنواع اللي ليها سطور قديمة ملتبسة (اسم متكرر) — علامة صغيرة في شاشة الحركة */
   function staleLineMap() {
@@ -2252,11 +2353,18 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
         (itemsHtml || '<div class="q-hint">مفيش أنواع في اسم الصنف ده.</div>') +
         '</div>';
     }).join('');
+    var stales = staleList();
+    var staleHtml = stales.length ? ('<div class="pv-sec"><div class="pv-sec-h"><b>محتاج ضبط</b><em>' + fmt(stales.length) + '</em></div>' +
+      stales.map(function (r) {
+        return '<div class="pv-it"><div class="pv-it-h"><b>' + esc(r.name) + '</b><span>' + esc(r.cat || '') + '</span></div>' +
+          '<div class="pv-stk-g"><div class="pv-stk-c"><span>الوحدة</span><b>' + esc(r.unit || '—') + '</b></div>' +
+          '<div class="pv-stk-c"><span>سطور قديمة</span><b class="num">' + fmt(r.n) + '</b></div></div></div>';
+      }).join('') + '</div>') : '';
     openPop('<div class="ip-sheet">' +
       '<div class="ip-bar"><div class="ip-title"><span>معاينة حركة المخزون — ' + esc(rpLabel(m)) + '</span></div>' +
       '<button class="sheet-x" id="spClose">إغلاق</button></div>' +
       '<div class="ip-body">' +
-      (groups.length ? body : '<div class="q-hint">لسه مفيش أنواع.</div>') +
+      (groups.length ? body : '<div class="q-hint">لسه مفيش أنواع.</div>') + staleHtml +
       '</div></div>', true);
     $('#spClose').onclick = function () { closePop(); };
     try { document.querySelector('#popWrap .pop-sheet').classList.add('pop-full'); } catch (e) { }
@@ -4289,6 +4397,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
       '<label class="bk-rem"><input type="checkbox" id="bkRem"' + (st.backupRemind === false ? '' : ' checked') + '><span>فكّرني كل أسبوع</span></label>' +
       '<button class="btn ghost wide bk-imp" id="impBtn" style="margin-top:10px">' + ic('sheet', 18) + '<span>استرجاع نسخة احتياطية (ملف json)</span></button>' +
       (localStorage.getItem('nour_prev_v1') ? '<button class="btn ghost wide" id="undoImp" style="margin-top:8px">تراجع عن آخر استيراد</button>' : '') +
+      (localStorage.getItem(LINK_PREV_KEY) ? '<button class="btn ghost wide" id="undoRelink" style="margin-top:8px">تراجع عن ربط الأنواع القديمة</button>' : '') +
       '<input type="file" id="impFile" accept="application/json,.json" hidden>' +
       '</div>';
   }
@@ -4308,6 +4417,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
       importBackupFile(f);
     };
     var ui2 = $('#undoImp'); if (ui2) ui2.onclick = undoImport;
+    var ur = $('#undoRelink'); if (ur) ur.onclick = undoRelink;
     $('#updBtn').onclick = function () { runUpdateCheck(); };
   }
 
