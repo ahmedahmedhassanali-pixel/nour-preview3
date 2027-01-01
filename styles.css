@@ -1402,6 +1402,7 @@ button.ln-unit:active{background:#E7EEF6}
 .mv-row:active{background:#F3F7FB}
 .mv-n{display:flex;align-items:baseline;gap:6px;margin-bottom:7px}
 .mv-n b{font-size:14px;font-weight:800;color:#16324E}
+.mv-amb{display:inline-block;width:7px;height:7px;border-radius:50%;background:#D9A21B;flex:0 0 auto;align-self:center;opacity:.85}
 .mv-n span{font-size:11px;color:#8FA3B6}
 .mv-g{display:flex;gap:6px}
 .mv-c{flex:1 1 0;min-width:0;text-align:center;background:#F5F8FC;border-radius:10px;padding:6px 2px}

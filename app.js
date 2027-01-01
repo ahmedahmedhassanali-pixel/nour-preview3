@@ -225,6 +225,63 @@
   }
   seedCoreItems();
 
+  /* ربط سطور الفواتير والموردين القديمة بالأنواع: مرة واحدة بس،
+     وبس لما المطابق يبقى واحد بالظبط (الاسم، وبعدين الوحدة لو الاسم متكرر).
+     الأرقام ما بتتغيرش — ده بيثبّت الربط بدل مطابقة الاسم وقت العرض. */
+  function migrateLineItemIds() {
+    var V = 'v1';
+    if (S.settings && S.settings.lineLinkV === V) return;
+    S.settings = S.settings || {};
+    var byName = {};
+    (S.items || []).forEach(function (it) {
+      var k = normName(it.name);
+      if (!k) return;
+      (byName[k] = byName[k] || []).push(it);
+    });
+    var unitFits = function (it, u) {
+      var un = normName(u);
+      if (!un) return false;
+      var us = itemUnits(it);
+      for (var i = 0; i < us.length; i++) { if (normName(us[i].name) === un) return true; }
+      return false;
+    };
+    var link = function (l) {
+      if (!l || l.itemId) return;
+      var cand = byName[normName(l.name)] || [];
+      var pick = null;
+      if (cand.length === 1) pick = cand[0];
+      else if (cand.length > 1) {
+        var cu = cand.filter(function (it) { return unitFits(it, l.unit); });
+        if (cu.length === 1) pick = cu[0];
+      }
+      if (pick) l.itemId = pick.id;
+    };
+    (S.invoices || []).forEach(function (inv) { (inv.lines || []).forEach(link); });
+    (S.suppliers || []).forEach(function (sp) { (sp.items || []).forEach(link); });
+    S.settings.lineLinkV = V;
+    save();
+  }
+  migrateLineItemIds();
+
+  /* الأنواع اللي ليها سطور قديمة ملتبسة (اسم متكرر) — علامة صغيرة في شاشة الحركة */
+  function staleLineMap() {
+    var byName = {}, out = {};
+    (S.items || []).forEach(function (it) {
+      var k = normName(it.name);
+      if (!k) return;
+      (byName[k] = byName[k] || []).push(it);
+    });
+    var add = function (l) {
+      if (!l || l.itemId) return;
+      var c = byName[normName(l.name)];
+      if (!c || c.length < 2) return;
+      c.forEach(function (it) { out[it.id] = (out[it.id] || 0) + 1; });
+    };
+    (S.invoices || []).forEach(function (inv) { (inv.lines || []).forEach(add); });
+    (S.suppliers || []).forEach(function (sp) { (sp.items || []).forEach(add); });
+    return out;
+  }
+
   /* سطور عرض السعر القديمة: الكمية كانت بتتكتب بالكيلو (25 كجم) والوزن بيتضرب تاني — بنحوّلها لوحدات */
   (function migrateQuoteQty() {
     if (S.settings && S.settings.quoteQtyV === 'v1') return;
@@ -384,6 +441,7 @@
   }
   /* ---------- المخزون = أول المدة + الوارد − المبيعات ---------- */
   var __stkSer = {};
+  var __staleMap = null;
   function stockClearCache() { __stkSer = {}; }
   function stockMonths(it) {
     var set = {};
@@ -2025,10 +2083,11 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
   function stockRecRaw(m, id) { return (S.stock && S.stock[m] && S.stock[m][id]) || null; }
   function mvRowHtml(it, m) {
     var s = stockCalc(m, it);
+    var amb = (__staleMap && __staleMap[it.id]) ? '<i class="mv-amb" title="فيه سطور قديمة مش متأكدين من نوعها"></i>' : '';
     var cost = r2(it.cost);
     var val = r2(s.rem * cost);
     return '<button type="button" class="mv-row" data-mv="' + esc(it.id) + '">' +
-      '<div class="mv-n"><b>' + esc(it.name) + '</b>' + (function () { var u = itemUnits(it)[0]; return u ? '<i class="mv-u">' + esc(unitLbl(u.name, u.kg)) + '</i>' : ''; })() + (itemLow(it) ? '<span class="low-chip">قرب يخلص</span>' : '') + '</div>' +
+      '<div class="mv-n"><b>' + esc(it.name) + '</b>' + amb + (function () { var u = itemUnits(it)[0]; return u ? '<i class="mv-u">' + esc(unitLbl(u.name, u.kg)) + '</i>' : ''; })() + (itemLow(it) ? '<span class="low-chip">قرب يخلص</span>' : '') + '</div>' +
       '<div class="mv-g">' +
       '<div class="mv-c"><span>أول المدة</span><b class="num">' + fmt(s.open) + '</b></div>' +
       '<div class="mv-c"><span>الوارد</span><b class="num">' + fmt(s.in) + '</b></div>' +
@@ -2070,6 +2129,7 @@ var UNITS = ['علبة', 'لتر', 'شيكارة', 'جالون', 'صفيحة', '
     });
     groups.sort(function (a, b) { return String(a.cat).localeCompare(String(b.cat), 'ar'); });
     ui.stockSecs = ui.stockSecs || {};
+    __staleMap = staleLineMap();
     var secs = groups.map(function (g, gi) {
       var st = stockCatStats(m, g.list);
       var open = ui.stockSecs[g.cat] != null ? !!ui.stockSecs[g.cat] : gi === 0;
